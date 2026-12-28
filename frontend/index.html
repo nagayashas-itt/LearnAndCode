@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyaparTrack — Multi-Store Inventory, POS & Storefront</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=4">
+</head>
+<body>
+  <header class="topbar">
+    <h1>VyaparTrack</h1>
+    <nav>
+      <a href="/storefront">Customer Storefront</a>
+      <a href="/pos">Cashier POS</a>
+      <a href="/admin">Admin Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <section class="card">
+        <h2>Sign In to Your Store Portal</h2>
+        <p class="muted" style="margin-bottom: 14px;">Sign in as Admin, Cashier, or Customer—or jump straight into the live Customer Storefront.</p>
+        <form id="loginForm">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="admin@vyapartrack.in">
+
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Password">
+
+          <button type="submit" class="btn">Login</button>
+          <a href="/storefront" class="btn btn-outline" style="margin-left: 8px;">Browse Storefront as Guest</a>
+        </form>
+
+        <hr style="margin: 18px 0; border: 0; border-top: 1px solid var(--border);">
+        <h3>Quick Demo Logins</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <button class="btn btn-sm" onclick="demoLogin('admin@vyapartrack.in', 'Admin@123')">Admin</button>
+          <button class="btn btn-sm btn-success" onclick="demoLogin('cashier@vyapartrack.in', 'Cashier@123')">Cashier (Store #1)</button>
+          <button class="btn btn-sm btn-warn" onclick="demoLogin('customer@vyapartrack.in', 'Customer@123')">Customer</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>New Customer Sign Up</h2>
+        <p class="muted" style="margin-bottom: 12px;">Create a customer account for online ordering. Staff accounts are provisioned by a Store Admin.</p>
+        <form id="registerForm">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" required placeholder="Your Name">
+
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" required placeholder="you@example.com">
+
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Min 6 characters">
+
+          <button type="submit" class="btn">Create Customer Account</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/js/api.js?v=5"></script>
+  <script>
+    function redirectForRole(role) {
+      if (role === "ADMIN") {
+        localStorage.setItem("vt_open_dashboard_handoff", "1");
+        window.location.href = "/admin";
+      }
+      else if (role === "CASHIER") window.location.href = "/pos";
+      else window.location.href = "/storefront";
+    }
+
+    async function performLogin(email, password) {
+      const data = await apiFetch("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password })
+      });
+      saveAuth(data);
+      showToast(`Welcome, ${data.user.name}!`);
+      redirectForRole(data.user.role);
+    }
+
+    window.demoLogin = async (email, password) => {
+      try {
+        await performLogin(email, password);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    };
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await performLogin(document.getElementById("email").value, document.getElementById("password").value);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("regName").value,
+            email: document.getElementById("regEmail").value,
+            password: document.getElementById("regPassword").value,
+            role: "CUSTOMER"
+          })
+        });
+        showToast("Customer account registered! You can now log in.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>
