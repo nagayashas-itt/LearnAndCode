@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyaparTrack Cashier POS — GST Billing & Returns</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=4">
+  <style>
+    .vt-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .vt-modal-backdrop.open { display: flex; }
+    .vt-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 440px; padding: 20px 22px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25); }
+    .vt-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>VyaparTrack — Cashier POS</h1>
+    <nav>
+      <span id="userBadge" style="font-size:13px; margin-right:6px;"></span>
+      <button id="posLogoutBtn" style="display:none;" onclick="posLogout()">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="posLoginGate" class="card" style="max-width:460px; margin:36px auto; display:none;">
+      <h2 style="margin-bottom:6px;">Cashier POS Sign In</h2>
+      <p class="muted" style="margin-bottom:16px;">Sign in with your Cashier or Admin credentials to start billing.</p>
+      <form id="posLoginForm">
+        <label for="posLoginEmail">Email</label>
+        <input type="email" id="posLoginEmail" required placeholder="cashier@vyapartrack.in">
+        <label for="posLoginPass">Password</label>
+        <input type="password" id="posLoginPass" required placeholder="Enter password">
+        <button type="submit" id="posLoginBtn" class="btn btn-success" style="width:100%;">Sign In to Cashier POS</button>
+      </form>
+    </section>
+
+    <div id="posPortalBody" style="display:none;">
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;">
+      <div style="flex:1; min-width:220px;">
+        <label for="posStore">Active Store</label>
+        <select id="posStore" onchange="loadPOSData()"></select>
+      </div>
+      <div>
+        <button class="btn" onclick="loadPOSData()">Refresh Inventory & Bills</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <section class="card">
+        <h2>Store Products & Admin Max Discount Caps</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>Stock</th><th>Price (Incl. GST)</th><th>GST%</th><th>Max Disc%</th><th>Action</th></tr>
+            </thead>
+            <tbody id="posProductsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Current GST Bill (Instant DELIVERED)</h2>
+        <div id="posCartWrapper" class="muted">Select items from the catalog to start billing.</div>
+        <hr style="margin:12px 0; border:0; border-top:1px solid var(--border);">
+        <div class="grid-2">
+          <div>
+            <label for="posCustName">Customer Name</label>
+            <input type="text" id="posCustName" value="Walk-in Customer">
+          </div>
+          <div>
+            <label for="posCustPhone">Customer Phone (Required, 10 digits)</label>
+            <input type="tel" id="posCustPhone" inputmode="numeric" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit phone" oninput="lookupPOSCustomer()">
+          </div>
+        </div>
+        <div id="posCustRepeatHint" style="font-size:12px; margin:-4px 0 10px;"></div>
+        <label for="posPayment">Payment Method</label>
+        <select id="posPayment">
+          <option value="CASH">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="CARD">Card</option>
+          <option value="CREDIT">Credit</option>
+        </select>
+        <button class="btn btn-success" onclick="completePOSSale()">Complete Sale (DELIVERED)</button>
+        <div id="posBillReceipt" style="margin-top:12px;"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Recent Store Sales & Full / Partial Returns</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Bill #</th><th>Channel</th><th>Status</th><th>Customer</th><th>Total</th><th>GST</th><th>Profit</th><th>Items / Return</th></tr>
+          </thead>
+          <tbody id="posSalesBody"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <div class="vt-modal-backdrop" id="posReturnModal" onclick="if (event.target === this) closePosReturnModal()">
+    <div class="vt-modal">
+      <div class="vt-modal-head">
+        <h3 id="posReturnTitle" style="margin:0;">Return Item</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closePosReturnModal()">&times;</button>
+      </div>
+      <div id="posReturnItemInfo" class="muted" style="margin-bottom:12px;"></div>
+      <label for="posReturnQty">Quantity to Return</label>
+      <input type="number" id="posReturnQty" min="1" value="1">
+      <label for="posReturnReason">Return Reason</label>
+      <input type="text" id="posReturnReason" value="Customer return" placeholder="Reason for return">
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button type="button" class="btn btn-outline" onclick="closePosReturnModal()">Cancel</button>
+        <button type="button" class="btn btn-warn" onclick="submitPosReturn()">Confirm Return</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js?v=5"></script>
+  <script>
+    let posInventory = [];
+    let posCart = [];
+    let cachedPosSales = [];
+    let pendingReturnCtx = null;
+
+    function showPosLoginGate(noticeMsg = "") {
+      document.getElementById("posLoginGate").style.display = "block";
+      document.getElementById("posPortalBody").style.display = "none";
+      document.getElementById("posLogoutBtn").style.display = "none";
+      document.getElementById("userBadge").textContent = "";
+      if (noticeMsg) showToast(noticeMsg, true);
+    }
+
+    async function loadPOSPortal(user) {
+      document.getElementById("posLoginGate").style.display = "none";
+      document.getElementById("posPortalBody").style.display = "block";
+      document.getElementById("posLogoutBtn").style.display = "inline-block";
+      document.getElementById("userBadge").textContent = `${user.name} (${user.role})`;
+      const stores = await apiFetch("/stores");
+      const storeSelect = document.getElementById("posStore");
+      storeSelect.innerHTML = stores.map(store => `<option value="${store.id}">${esc(store.name)} (${esc(store.city)})</option>`).join("");
+      storeSelect.disabled = false;
+      if (user.store_id) {
+        storeSelect.value = String(user.store_id);
+        // Cashiers are strictly locked to their assigned branch store.
+        if (user.role === "CASHIER") storeSelect.disabled = true;
+      }
+      await loadPOSData();
+    }
+
+    window.posLogout = () => {
+      localStorage.removeItem("vt_token");
+      localStorage.removeItem("vt_user");
+      posInventory = [];
+      posCart = [];
+      renderPOSCart();
+      document.getElementById("posBillReceipt").innerHTML = "";
+      showPosLoginGate();
+      showToast("Signed out of POS");
+    };
+
+    async function initPOS() {
+      const token = getToken();
+      const user = getUser();
+      const expired = typeof isTokenExpired === "function" ? isTokenExpired(token) : false;
+      if (!token || expired || !user || (user.role !== "CASHIER" && user.role !== "ADMIN")) {
+        localStorage.removeItem("vt_token");
+        localStorage.removeItem("vt_user");
+        showPosLoginGate();
+        return;
+      }
+      try {
+        const verifiedUser = await apiFetch("/auth/me");
+        if (!verifiedUser || (verifiedUser.role !== "CASHIER" && verifiedUser.role !== "ADMIN")) {
+          localStorage.removeItem("vt_token");
+          localStorage.removeItem("vt_user");
+          showPosLoginGate("Cashier or Admin login required.");
+          return;
+        }
+        localStorage.setItem("vt_user", JSON.stringify(verifiedUser));
+        await loadPOSPortal(verifiedUser);
+      } catch (err) {
+        localStorage.removeItem("vt_token");
+        localStorage.removeItem("vt_user");
+        showPosLoginGate("Session expired — please sign in to Cashier POS.");
+      }
+    }
+
+    document.getElementById("posLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("posLoginBtn");
+      const oldText = btn.textContent;
+      btn.textContent = "Signing in...";
+      btn.disabled = true;
+      try {
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("posLoginEmail").value,
+            password: document.getElementById("posLoginPass").value
+          })
+        });
+        if (!data.user || (data.user.role !== "CASHIER" && data.user.role !== "ADMIN")) {
+          showToast("Only Cashier or Admin accounts can access Cashier POS.", true);
+          return;
+        }
+        saveAuth(data);
+        e.target.reset();
+        await loadPOSPortal(data.user);
+        showToast(`Signed in as ${data.user.name}`);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    });
+
+    async function loadPOSData() {
+      const storeId = document.getElementById("posStore").value;
+      try {
+        const [inventoryItems, salesHistory] = await Promise.all([
+          apiFetch(`/stores/${storeId}/inventory`),
+          apiFetch(`/stores/${storeId}/sales`)
+        ]);
+        posInventory = inventoryItems;
+        renderPOSProducts();
+        renderPOSSales(salesHistory);
+      } catch (err) {
+        if (err && (err.status === 401 || err.status === 403)) {
+          localStorage.removeItem("vt_token");
+          localStorage.removeItem("vt_user");
+          showPosLoginGate("Session expired — please sign in to Cashier POS.");
+          return;
+        }
+        showToast(err.message, true);
+      }
+    }
+
+    function renderPOSProducts() {
+      const tableBody = document.getElementById("posProductsBody");
+      tableBody.innerHTML = posInventory.map(product => {
+        const sizeStockMap = product.size_stock || {};
+        const sizeSummary = (product.available_sizes && product.available_sizes.length)
+          ? ` • ${product.available_sizes.map(sizeLabel => `${esc(sizeLabel)}: ${sizeStockMap[sizeLabel] ?? product.available_qty}`).join(" | ")}`
+          : "";
+        return `
+        <tr>
+          <td><b>${esc(product.name)}</b><br><span class="muted">${esc(product.sku)} ${product.is_visible_on_ui ? '' : '• [Internal]'}${sizeSummary}</span></td>
+          <td>${product.available_qty > 0 ? product.available_qty : '<span class="badge badge-bad">0</span>'}</td>
+          <td>${fmtMoney(product.selling_price)}</td>
+          <td>${product.gst_rate}%</td>
+          <td><span class="badge badge-info">Max ${product.max_discount_pct}%</span></td>
+          <td><button class="btn btn-sm" ${product.available_qty > 0 ? "" : "disabled"} onclick="addPOSItem(${product.id})">+ Add</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.addPOSItem = (productId) => {
+      const product = posInventory.find(item => item.id === productId);
+      if (!product) return;
+      const sizes = product.available_sizes || [];
+      const sizeStockMap = product.size_stock || {};
+      const defaultSize = sizes.length
+        ? (sizes.find(sizeLabel => (sizeStockMap[sizeLabel] ?? product.available_qty) > 0) || sizes[0])
+        : "";
+      posCart.push({
+        product_id: product.id,
+        name: product.name,
+        available_sizes: sizes,
+        size_stock: sizeStockMap,
+        has_size_tracking: !!product.has_size_tracking,
+        selected_size: defaultSize,
+        unit_price: product.selling_price,
+        gst_rate: product.gst_rate,
+        max_disc: product.max_discount_pct,
+        qty: 1,
+        discount_pct: 0
+      });
+      renderPOSCart();
+    };
+
+    window.updatePOSLine = (lineIndex, field, rawValue) => {
+      const item = posCart[lineIndex];
+      if (!item) return;
+      if (field === "selected_size") {
+        item.selected_size = rawValue;
+      } else if (field === "discount_pct") {
+        let nextDisc = Math.max(0, Number(rawValue) || 0);
+        if (nextDisc > item.max_disc) {
+          nextDisc = item.max_disc;
+          showToast(`Discount cannot exceed Admin limit of ${item.max_disc}% for ${item.name}`, true);
+        }
+        item.discount_pct = nextDisc;
+      } else {
+        item[field] = Math.max(1, Number(rawValue) || 1);
+      }
+      renderPOSCart();
+    };
+
+    window.removePOSLine = (lineIndex) => {
+      posCart.splice(lineIndex, 1);
+      renderPOSCart();
+    };
+
+    function renderPOSCart() {
+      const cartContainer = document.getElementById("posCartWrapper");
+      if (!posCart.length) {
+        cartContainer.innerHTML = `<span class="muted">Select items from the catalog to start billing.</span>`;
+        return;
+      }
+
+      let taxableSum = 0, gstSum = 0, grandTotal = 0;
+      const rows = posCart.map((cartItem, lineIndex) => {
+        const lineTotal = Math.round(cartItem.unit_price * cartItem.qty * (1 - cartItem.discount_pct / 100) * 100) / 100;
+        const lineTaxable = cartItem.gst_rate > 0 ? Math.round((lineTotal / (1 + cartItem.gst_rate / 100)) * 100) / 100 : lineTotal;
+        const lineGst = Math.round((lineTotal - lineTaxable) * 100) / 100;
+        taxableSum += lineTaxable;
+        gstSum += lineGst;
+        grandTotal += lineTotal;
+        const sizeSelect = cartItem.available_sizes && cartItem.available_sizes.length
+          ? `<select style="width:auto;margin:4px 0 0;padding:2px 6px;font-size:12px;" onchange="updatePOSLine(${lineIndex},'selected_size',this.value)">${cartItem.available_sizes.map(sizeLabel => {
+              const sizeQty = cartItem.size_stock && cartItem.size_stock[sizeLabel] !== undefined ? cartItem.size_stock[sizeLabel] : null;
+              return `<option value="${esc(sizeLabel)}" ${sizeLabel === cartItem.selected_size ? "selected" : ""}>Size: ${esc(sizeLabel)}${sizeQty !== null ? ` (${sizeQty} left)` : ""}</option>`;
+            }).join("")}</select>`
+          : "";
+        return `
+          <tr>
+            <td>${esc(cartItem.name)}<br><span class="muted">Cap: ${cartItem.max_disc}%</span>${sizeSelect ? "<br>" + sizeSelect : ""}</td>
+            <td><input type="number" min="1" value="${cartItem.qty}" style="width:65px;margin:0;" onchange="updatePOSLine(${lineIndex},'qty',this.value)"></td>
+            <td><input type="number" min="0" max="${cartItem.max_disc}" step="0.5" value="${cartItem.discount_pct}" style="width:70px;margin:0;" onchange="updatePOSLine(${lineIndex},'discount_pct',this.value)"></td>
+            <td>${fmtMoney(lineTotal)}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removePOSLine(${lineIndex})">x</button></td>
+          </tr>`;
+      }).join("");
+
+      cartContainer.innerHTML = `
+        <table><thead><tr><th>Item</th><th>Qty</th><th>Disc%</th><th>Total</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="margin-top:10px; font-size:13px;">
+          Taxable: <b>${fmtMoney(taxableSum)}</b> | CGST: <b>${fmtMoney(gstSum/2)}</b> | SGST: <b>${fmtMoney(gstSum/2)}</b><br>
+          <span style="font-size:16px; color:var(--brand); font-weight:700;">Grand Total (Incl. GST): ${fmtMoney(grandTotal)}</span>
+        </div>`;
+    }
+
+    let posCustomerLookupTimer = null;
+    window.lookupPOSCustomer = () => {
+      const repeatHintEl = document.getElementById("posCustRepeatHint");
+      const phoneInput = document.getElementById("posCustPhone");
+      const digits = (phoneInput?.value || "").replace(/\D/g, "").slice(0, 10);
+      if (phoneInput && phoneInput.value !== digits) phoneInput.value = digits;
+      if (digits.length < 10) {
+        repeatHintEl.innerHTML = digits.length ? `<span class="muted">Enter 10 digits (${digits.length}/10)</span>` : "";
+        return;
+      }
+      clearTimeout(posCustomerLookupTimer);
+      // Debounce lookup so rapid typing doesn't spam the customer lookup endpoint.
+      posCustomerLookupTimer = setTimeout(async () => {
+        const storeId = document.getElementById("posStore").value;
+        try {
+          const lookupResult = await apiFetch(`/stores/${storeId}/customers/lookup?phone=${encodeURIComponent(digits)}`);
+          if (lookupResult.found && lookupResult.customer) {
+            const nameInput = document.getElementById("posCustName");
+            if (!nameInput.value.trim() || nameInput.value.trim().toLowerCase() === "walk-in customer") {
+              nameInput.value = lookupResult.customer.name;
+            }
+            repeatHintEl.innerHTML = `<span class="badge badge-ok">Returning Customer: ${esc(lookupResult.customer.name)} (${lookupResult.customer.total_orders} prior bill(s))</span>`;
+          } else {
+            repeatHintEl.innerHTML = `<span class="badge badge-info">New Customer — profile will be mapped to this phone</span>`;
+          }
+        } catch (err) {
+          console.warn("POS customer lookup failed:", err);
+          repeatHintEl.innerHTML = `<span class="muted">Customer lookup unavailable right now</span>`;
+        }
+      }, 220);
+    };
+
+    window.completePOSSale = async () => {
+      if (!posCart.length) { showToast("Cart is empty", true); return; }
+      const phoneInput = document.getElementById("posCustPhone");
+      const digits = (phoneInput.value || "").replace(/\D/g, "").slice(0, 10);
+      if (phoneInput.value !== digits) phoneInput.value = digits;
+      if (digits.length !== 10) {
+        showToast("Customer phone number must be exactly 10 digits", true);
+        phoneInput.focus();
+        return;
+      }
+      const storeId = document.getElementById("posStore").value;
+      try {
+        const saleResponse = await apiFetch(`/stores/${storeId}/sales/pos`, {
+          method: "POST",
+          body: JSON.stringify({
+            items: posCart.map(cartItem => ({ product_id: cartItem.product_id, qty: cartItem.qty, discount_pct: cartItem.discount_pct, selected_size: cartItem.selected_size || "" })),
+            payment_method: document.getElementById("posPayment").value,
+            customer_name: document.getElementById("posCustName").value,
+            customer_phone: digits
+          })
+        });
+        posCart = [];
+        renderPOSCart();
+        document.getElementById("posCustName").value = "Walk-in Customer";
+        document.getElementById("posCustPhone").value = "";
+        document.getElementById("posCustRepeatHint").innerHTML = "";
+        const itemLines = (saleResponse.items || []).map(saleItem => `${esc(saleItem.product_name)}${saleItem.selected_size ? ` (${esc(saleItem.selected_size)})` : ""} ×${saleItem.qty}: ${fmtMoney(saleItem.line_total)}`).join("<br>");
+        document.getElementById("posBillReceipt").innerHTML = `
+          <div class="card" style="background:#ecfdf5; border-color:#10b981; margin:0;">
+          <b>GST Bill #${saleResponse.id} Generated (${esc(saleResponse.status)})</b><br>
+          <div style="font-size:12px; margin:6px 0;">${itemLines}</div>
+          Taxable: ${fmtMoney(saleResponse.subtotal)} | CGST: ${fmtMoney(saleResponse.cgst)} | SGST: ${fmtMoney(saleResponse.sgst)}<br>
+          Grand Total: <b>${fmtMoney(saleResponse.total_amount)}</b> | Profit: <b>${fmtMoney(saleResponse.gross_profit)}</b>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-success" onclick="printPosBill(${saleResponse.id})">Print / Save PDF Bill</button>
+          </div>
+        </div>`;
+        showToast(`Sale #${saleResponse.id} recorded!`);
+        await loadPOSData();
+      } catch (err) {
+        if (err && (err.status === 401 || err.status === 403)) {
+          localStorage.removeItem("vt_token");
+          localStorage.removeItem("vt_user");
+          showPosLoginGate("Session expired — please sign in to Cashier POS.");
+          return;
+        }
+        showToast(err.message, true);
+      }
+    };
+
+    function renderPOSSales(sales) {
+      cachedPosSales = sales || [];
+      const tableBody = document.getElementById("posSalesBody");
+      tableBody.innerHTML = cachedPosSales.map(sale => {
+        const itemControls = sale.items.map(saleItem => {
+          const canReturn = saleItem.active_qty > 0 && sale.status !== "CANCELLED" && sale.status !== "RETURNED";
+          return `
+            <div style="margin-bottom:4px;">
+              ${esc(saleItem.product_name)}${saleItem.selected_size ? ` (${esc(saleItem.selected_size)})` : ""} (${saleItem.active_qty} active / ${saleItem.returned_qty} returned)
+              ${canReturn ? `<button type="button" class="btn btn-sm btn-warn" onclick="openPosReturnModal(${sale.id}, ${saleItem.id})">Return</button>` : ''}
+            </div>`;
+        }).join("");
+        return `
+          <tr>
+            <td><b>#${sale.id}</b></td>
+            <td>${esc(sale.channel)}</td>
+            <td><span class="badge ${sale.status === 'DELIVERED' ? 'badge-ok' : 'badge-warn'}">${esc(sale.status)}</span></td>
+            <td>${esc(sale.customer_name)}</td>
+            <td>${fmtMoney(sale.total_amount)}</td>
+            <td>${fmtMoney(sale.gst_amount)}</td>
+            <td>${fmtMoney(sale.gross_profit)}</td>
+            <td>
+              ${itemControls}
+              <button type="button" class="btn btn-sm btn-outline" style="margin-top:4px;" onclick="printPosBill(${sale.id})">Print / PDF</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    window.printPosBill = (saleId) => {
+      const s = cachedPosSales.find(x => x.id === saleId);
+      if (!s) { showToast(`Bill #${saleId} not found`, true); return; }
+      const storeLabel = document.getElementById("posStore")?.selectedOptions?.[0]?.textContent || "VyaparTrack Store";
+      const rows = (s.items || []).map((it, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${esc(it.product_name)}${it.selected_size ? ` (${esc(it.selected_size)})` : ""}</td>
+          <td>${it.active_qty}</td>
+          <td>${fmtMoney(it.unit_price)}</td>
+          <td>${it.discount_pct}%</td>
+          <td>${it.gst_rate}% (${fmtMoney(it.gst_amount)})</td>
+          <td style="text-align:right;"><b>${fmtMoney(it.line_total)}</b></td>
+        </tr>`).join("");
+      const win = window.open("", "_blank", "width=760,height=640");
+      if (!win) { window.print(); return; }
+      win.document.write(`<!DOCTYPE html><html><head><title>VyaparTrack GST Bill #${s.id}</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; padding: 20px; color: #111827; }
+          table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+          th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+          th { background: #f8fafc; }
+        </style></head><body>
+        <h2 style="margin:0 0 4px;">${esc(storeLabel)} — GST Tax Invoice</h2>
+        <div style="font-size:12px; color:#475569; margin-bottom:10px;">Bill #${s.id} • ${esc(new Date(s.created_at).toLocaleString())} • ${esc(s.payment_method)} • Customer: ${esc(s.customer_name)}${s.customer_phone ? ` (${esc(s.customer_phone)})` : ""}</div>
+        <table><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Disc</th><th>Incl. GST</th><th style="text-align:right;">Total</th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="margin-top:12px; text-align:right; font-size:13px;">
+          Taxable: ${fmtMoney(s.subtotal)} | CGST: ${fmtMoney(s.cgst)} | SGST: ${fmtMoney(s.sgst)}<br>
+          <b style="font-size:18px;">Grand Total (Incl. GST): ${fmtMoney(s.total_amount)}</b>
+        </div></body></html>`);
+      win.document.close();
+      win.focus();
+      win.print();
+    };
+
+    window.openPosReturnModal = (saleId, saleItemId) => {
+      const sale = cachedPosSales.find(s => s.id === saleId);
+      const saleItem = sale ? (sale.items || []).find(it => it.id === saleItemId) : null;
+      if (!sale || !saleItem) return;
+      pendingReturnCtx = { saleId, saleItemId, maxActive: saleItem.active_qty };
+      document.getElementById("posReturnTitle").textContent = `Process Return — Bill #${sale.id}`;
+      document.getElementById("posReturnItemInfo").innerHTML =
+        `<b>${esc(saleItem.product_name)}</b>${saleItem.selected_size ? ` (Size: ${esc(saleItem.selected_size)})` : ""} • Returnable qty: <b>${saleItem.active_qty}</b>`;
+      const qtyInput = document.getElementById("posReturnQty");
+      qtyInput.max = String(saleItem.active_qty);
+      qtyInput.value = "1";
+      document.getElementById("posReturnReason").value = "Customer return";
+      document.getElementById("posReturnModal").classList.add("open");
+      setTimeout(() => qtyInput.focus(), 50);
+    };
+
+    window.closePosReturnModal = () => {
+      pendingReturnCtx = null;
+      document.getElementById("posReturnModal").classList.remove("open");
+    };
+
+    window.submitPosReturn = async () => {
+      if (!pendingReturnCtx) return;
+      const { saleId, saleItemId, maxActive } = pendingReturnCtx;
+      const qty = Number(document.getElementById("posReturnQty").value);
+      const reason = (document.getElementById("posReturnReason").value || "").trim() || "Customer return";
+      if (!Number.isInteger(qty) || qty < 1 || qty > maxActive) {
+        showToast(`Enter a whole return quantity between 1 and ${maxActive}`, true);
+        return;
+      }
+      const storeId = document.getElementById("posStore").value;
+      try {
+        await apiFetch(`/stores/${storeId}/sales/${saleId}/return`, {
+          method: "POST",
+          body: JSON.stringify({ items: [{ sale_item_id: saleItemId, qty_to_return: qty }], reason })
+        });
+        closePosReturnModal();
+        showToast(`Returned ${qty} unit(s) and updated inventory & gross profit!`);
+        await loadPOSData();
+      } catch (err) {
+        if (err && (err.status === 401 || err.status === 403)) {
+          closePosReturnModal();
+          localStorage.removeItem("vt_token");
+          localStorage.removeItem("vt_user");
+          showPosLoginGate("Session expired — please sign in to Cashier POS.");
+          return;
+        }
+        showToast(err.message, true);
+      }
+    };
+
+    initPOS();
+  </script>
+</body>
+</html>

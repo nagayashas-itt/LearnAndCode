@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyaparTrack Store — Shop Curated Apparel & Clothing Online</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=4">
+  <style>
+    :root {
+      --sf-nav: #ffffff;
+      --sf-ink: #111827;
+      --sf-muted: #6b7280;
+      --sf-border: #e5e7eb;
+      --sf-bg: #f8fafc;
+    }
+
+    body.sf-body {
+      background: var(--sf-bg);
+      color: var(--sf-ink);
+    }
+    body.sf-body .card h2,
+    body.sf-body .card h3 { color: #111827; }
+    body.sf-body .btn { background: #111827; color: #ffffff; border: 1px solid #111827; }
+    body.sf-body .btn:hover { background: #1f2937; }
+    body.sf-body .btn-outline { background: #ffffff; color: #111827; border: 1px solid #d1d5db; }
+    body.sf-body .btn-outline:hover { background: #f3f4f6; }
+    body.sf-body .tab-btn.active { background: #111827; border-color: #111827; color: #ffffff; }
+
+    /* Clean minimalist top header */
+    .sf-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--sf-nav);
+      color: var(--sf-ink);
+      border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-header-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sf-logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      text-decoration: none;
+      color: var(--sf-ink);
+      min-width: 135px;
+    }
+    .sf-logo strong {
+      font-size: 20px;
+      letter-spacing: -0.3px;
+    }
+    .sf-logo span {
+      font-size: 11px;
+      color: var(--sf-muted);
+      font-weight: 600;
+    }
+
+    .sf-search-wrap {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      background: #f8fafc;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .sf-search-wrap input {
+      margin: 0;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      font-size: 14px;
+      flex: 1;
+      color: var(--sf-ink);
+    }
+    .sf-search-wrap input:focus {
+      box-shadow: none;
+    }
+    .sf-search-btn {
+      background: #111827;
+      border: none;
+      padding: 0 18px;
+      cursor: pointer;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sf-search-btn:hover { background: #1f2937; }
+
+    .sf-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sf-nav-btn {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      color: #111827;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .sf-nav-btn:hover { background: #f3f4f6; }
+
+    .sf-cart-btn {
+      background: #111827;
+      border: 1px solid #111827;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sf-cart-btn:hover { background: #1f2937; }
+    .sf-cart-count {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sf-main {
+      max-width: 1360px;
+      margin: 18px auto 40px;
+      padding: 0 18px;
+    }
+
+    /* Clean Neutral Hero Card */
+    .sf-hero {
+      border-radius: 12px;
+      padding: 22px 26px;
+      color: #111827;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      background: #ffffff;
+      border: 1px solid var(--sf-border);
+    }
+    .sf-hero-kicker {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .sf-hero h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: #111827;
+    }
+    .sf-hero p {
+      font-size: 14px;
+      color: #4b5563;
+      margin: 0;
+    }
+    .sf-hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sf-trust-chip {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Filter & Sort Toolbar */
+    .sf-toolbar {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .sf-toolbar-left {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .sf-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sf-toolbar-right label {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      text-transform: none;
+      color: #374151;
+      cursor: pointer;
+    }
+    .sf-toolbar-right input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+    .sf-toolbar-right select {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    /* Product Cards Grid (Amazon/Flipkart style) */
+    .sf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .sf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sf-list .ecom-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+    }
+    .sf-list .ecom-thumb {
+      width: 150px;
+      height: 150px;
+      flex-shrink: 0;
+    }
+    .sf-list .ecom-body {
+      flex: 1;
+    }
+    .sf-list .ecom-actions {
+      width: 220px;
+      flex-shrink: 0;
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .ecom-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ecom-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .ecom-thumb {
+      position: relative;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ecom-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .ecom-cat-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .ecom-sku-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .ecom-body {
+      padding: 14px 16px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ecom-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ecom-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .ecom-rating {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ecom-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .ecom-price {
+      font-size: 21px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .ecom-gst {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .ecom-stock-line {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stock-ok { color: #374151; }
+    .stock-low { color: #6b7280; }
+    .stock-out { color: #9ca3af; }
+
+    .ecom-actions {
+      padding: 10px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .btn-amazon {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-amazon:hover:not(:disabled) { background: #f3f4f6; }
+    .btn-amazon:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-flipkart {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #111827;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-flipkart:hover:not(:disabled) { background: #1f2937; }
+    .btn-flipkart:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .ecom-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .size-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .size-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b7280;
+      margin-right: 2px;
+    }
+    .size-chip {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .size-chip:hover { background: #f3f4f6; }
+    .size-chip.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    /* Utility Sections Below Catalog */
+    .sf-services-grid {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    /* Slide-over Shopping Cart & Checkout Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 900;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -460px;
+      width: min(440px, 100vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 950;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.22s ease;
+    }
+    .cart-drawer.open { right: 0; }
+
+    .drawer-header {
+      background: #ffffff;
+      color: #111827;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-header h3 { color: #111827; margin: 0; font-size: 17px; }
+    .drawer-close {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .qty-stepper button {
+      background: #f8fafc;
+      border: none;
+      padding: 4px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-stepper span {
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .price-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .price-total {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sf-modal-backdrop.open { display: flex; }
+    .sf-modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+    .sf-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body class="sf-body">
+  <!-- AMAZON / FLIPKART STYLE TOP HEADER -->
+  <header class="sf-header" id="topHeader">
+    <div class="sf-header-main">
+      <a href="/storefront" class="sf-logo">
+        <strong id="headerBrand">VyaparTrack</strong>
+      </a>
+
+      <div class="sf-search-wrap">
+        <input type="text" id="searchInput" placeholder="Search shirts, kurtis, sarees, denim, hoodies, SKU..." oninput="applyFilters()">
+        <button type="button" class="sf-search-btn" onclick="applyFilters()">Search</button>
+      </div>
+
+      <div class="sf-actions">
+        <div id="previewBadge" style="display:none;">
+          <span class="badge badge-warn" style="padding:6px 10px;">ADMIN PREVIEW</span>
+        </div>
+        <span id="sfUserBadge" style="display:none; font-size:12px; color:#111827; background:#f3f4f6; border:1px solid #e5e7eb; padding:4px 10px; border-radius:999px; font-weight:600;"></span>
+        <button type="button" class="sf-nav-btn" id="sfAuthBtn" onclick="openAuthModal('login')">Sign In</button>
+        <button type="button" class="sf-nav-btn" id="sfLogoutBtn" style="display:none;" onclick="storefrontLogout()">Logout</button>
+        <button type="button" class="sf-nav-btn" id="myOrdersNavBtn" onclick="openOrdersModal('orders')">
+          My Orders <span id="myOrdersNavCount" style="display:none; background:#febd69; color:#111827; padding:1px 6px; border-radius:999px; font-size:11px; font-weight:700; margin-left:4px;">0</span>
+        </button>
+        <button type="button" class="sf-nav-btn" onclick="openOrdersModal('track')">Track Order</button>
+        <button type="button" class="sf-nav-btn" id="bulkNavBtn" onclick="scrollToSection('bulkCard')">Bulk Quote</button>
+        <button type="button" class="sf-cart-btn" onclick="toggleCartDrawer(true)">
+          Cart <span class="sf-cart-count" id="headerCartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sf-main">
+    <div id="disabledNotice" class="card" style="display:none; text-align:center; padding:48px 20px;">
+      <h2>Storefront UI Currently Disabled</h2>
+      <p class="muted">This store's Admin has turned off the customer-facing UI storefront.</p>
+    </div>
+
+    <div id="storefrontContent" style="display:none;">
+      <!-- HERO COLLECTION BANNER -->
+      <section class="sf-hero" id="storeBanner">
+        <div>
+          <span class="sf-hero-kicker">Verified Clothing Store</span>
+          <h2 id="storeTitle"></h2>
+          <p id="storeBannerText"></p>
+          <div id="storeMeta" style="font-size:12px; opacity:0.88; margin-top:6px;"></div>
+        </div>
+        <div class="sf-hero-badges">
+          <div class="sf-trust-chip">100% Live Inventory</div>
+          <div class="sf-trust-chip">GST Invoice Included</div>
+          <div class="sf-trust-chip" id="deliveryTrustChip">Fast Home Delivery</div>
+        </div>
+      </section>
+
+      <!-- FILTER & SORT BAR -->
+      <div class="sf-toolbar">
+        <div class="sf-toolbar-left" id="resultsCounter">Showing 0 items</div>
+        <div class="sf-toolbar-right">
+          <label><input type="checkbox" id="inStockOnly" onchange="applyFilters()"> In Stock Only</label>
+          <select id="sortSelect" onchange="applyFilters()">
+            <option value="featured">Sort: Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="stock_desc">Availability: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AMAZON / FLIPKART PRODUCT CATALOG -->
+      <div id="productsContainer" class="sf-grid"></div>
+
+      <!-- BULK ORDER ESTIMATOR & ORDER TRACKER -->
+      <div class="sf-services-grid">
+        <div class="card" id="bulkCard" style="margin-bottom:0;">
+          <h2>Bulk & Wholesale Apparel Estimator</h2>
+          <p class="muted" style="margin-bottom:12px;">Planning a boutique, uniform, or event order? Check live stock availability and GST pricing instantly.</p>
+          <label for="bulkProduct">Select Apparel Item</label>
+          <select id="bulkProduct" onchange="syncBulkSizes()"></select>
+          <label for="bulkSize">Apparel Size</label>
+          <select id="bulkSize"></select>
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label for="bulkQty">Requested Quantity</label>
+              <input type="number" id="bulkQty" value="25" min="1">
+            </div>
+            <div>
+              <label for="bulkContact">Phone / WhatsApp (Optional, 10 digits)</label>
+              <input type="tel" id="bulkContact" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit WhatsApp number" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" onclick="runBulkEstimate(false)">Estimate Total</button>
+            <button class="btn btn-outline" onclick="runBulkEstimate(true)">Submit Bulk Inquiry</button>
+          </div>
+          <div id="bulkResult" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE-OVER CART & CHECKOUT DRAWER -->
+  <div class="drawer-backdrop" id="cartBackdrop" onclick="toggleCartDrawer(false)"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Shopping Cart & Checkout</h3>
+      <button type="button" class="drawer-close" onclick="toggleCartDrawer(false)">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div id="cartItems"><p class="muted">Your shopping cart is empty.</p></div>
+
+      <div id="deliveryDisabledMsg" class="badge badge-warn" style="display:none; width:100%; padding:10px; border-radius:8px; margin-top:10px;">
+        Online delivery checkout is currently turned off by this store. You can still estimate bulk orders!
+      </div>
+
+      <div id="checkoutSection">
+        <hr style="margin:14px 0; border:0; border-top:1px solid #e5e7eb;">
+        <h3 style="margin-bottom:10px;">Delivery Details</h3>
+
+        <div id="loginRequiredGate" class="price-box" style="display:none; background:#f8fafc; border-color:#cbd5e1;">
+          <div style="font-weight:700; color:#111827; margin-bottom:4px;">Sign In Required to Place Order</div>
+          <p class="muted" style="margin-bottom:10px;">Please sign in or create a customer account to place your online delivery order. Your cart is preserved.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('login')">Sign In</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openAuthModal('register')">Create Account</button>
+          </div>
+        </div>
+
+        <form id="onlineOrderForm">
+          <label for="custName">Full Name</label>
+          <input type="text" id="custName" required placeholder="Enter customer name">
+          <label for="custPhone">Phone / WhatsApp Number (Required, 10 digits)</label>
+          <input type="tel" id="custPhone" inputmode="numeric" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit phone / WhatsApp" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+          <label for="custAddress">Delivery Address</label>
+          <textarea id="custAddress" rows="2" required placeholder="House/Flat No, Street, City, Pincode"></textarea>
+          <label for="custPay">Payment Method</label>
+          <select id="custPay">
+            <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="CASH">Cash on Delivery</option>
+            <option value="CARD">Credit / Debit Card</option>
+            <option value="CREDIT">Store Credit</option>
+          </select>
+          <button type="submit" class="btn-flipkart" style="padding:11px; font-size:14px; border-radius:8px;">
+            Place Online Order
+          </button>
+        </form>
+        <div id="orderResult" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CUSTOMER SIGN IN / REGISTER MODAL -->
+  <div class="sf-modal-backdrop" id="sfAuthModal" style="z-index:1100;" onclick="if (event.target === this) closeAuthModal()">
+    <div class="sf-modal">
+      <div class="sf-modal-head">
+        <h3 style="margin:0;">Customer Account</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9; color:#111827;" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <div class="tabs" style="margin-bottom:14px;">
+        <button type="button" id="sfTabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" id="sfTabReg" class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="sfLoginForm">
+        <label for="sfLoginEmail">Email</label>
+        <input type="email" id="sfLoginEmail" required placeholder="customer@vyapartrack.in">
+        <label for="sfLoginPass">Password</label>
+        <input type="password" id="sfLoginPass" required placeholder="Enter password">
+        <button type="submit" class="btn" style="width:100%;">Sign In &amp; Continue</button>
+      </form>
+
+      <form id="sfRegForm" style="display:none;">
+        <label for="sfRegName">Full Name</label>
+        <input type="text" id="sfRegName" required placeholder="Your full name">
+        <label for="sfRegEmail">Email</label>
+        <input type="email" id="sfRegEmail" required placeholder="you@example.com">
+        <label for="sfRegPass">Password</label>
+        <input type="password" id="sfRegPass" required minlength="6" placeholder="Min 6 characters">
+        <button type="submit" class="btn btn-success" style="width:100%;">Create Account &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDERS & LIVE TRACKING MODAL (HIDDEN UNTIL CLICKED FROM HEADER) -->
+  <div class="sf-modal-backdrop" id="sfOrdersModal" onclick="if (event.target === this) closeOrdersModal()">
+    <div class="sf-modal" style="max-width:680px; max-height:85vh; overflow-y:auto;">
+      <div class="sf-modal-head">
+        <h3 style="margin:0;">My Orders &amp; Delivery Tracking</h3>
+        <button type="button" class="drawer-close" style="background:#f1f5f9; color:#111827;" onclick="closeOrdersModal()">&times;</button>
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:16px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Track Order Status by ID</div>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="trackId" placeholder="Enter Order #ID (e.g. 1)" style="margin-bottom:0;">
+          <button type="button" class="btn" onclick="trackOrder()">Track Order</button>
+        </div>
+        <div id="trackResult" style="margin-top:10px;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:14px; font-weight:700;">Your Previous Orders</div>
+        <button type="button" class="btn btn-sm btn-outline" onclick="loadMyOrders()">Refresh</button>
+      </div>
+      <div id="myOrdersBox"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js?v=5"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const isPreview = params.get("preview") === "1";
+    let catalogProducts = [];
+    let currentLayout = "grid";
+    let currentStoreId = params.get("store_id") || "";
+    let selectedSizeByProd = {};
+    let cart = [];
+
+    function inr(val) {
+      return "₹" + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function productImageUrl(p) {
+      if (p.image_url && p.image_url.trim()) return p.image_url.trim();
+      const text = `${p.sku || ""} ${p.name || ""}`.toLowerCase();
+      if (text.includes("t-shirt") || text.includes("tshirt") || text.includes("tee")) return "/static/images/products/tshirt-02.jpg";
+      if (text.includes("shirt")) return "/static/images/products/shirt-01.jpg";
+      if (text.includes("jean") || text.includes("denim")) return "/static/images/products/jeans-03.jpg";
+      if (text.includes("kurti")) return "/static/images/products/kurti-04.jpg";
+      if (text.includes("saree")) return "/static/images/products/saree-05.jpg";
+      if (text.includes("kid") || text.includes("polo")) return "/static/images/products/kids-06.jpg";
+      if (text.includes("hoodie") || text.includes("jacket") || text.includes("winter")) return "/static/images/products/jacket-07.jpg";
+      if (text.includes("dupatta") || text.includes("scarf")) return "/static/images/products/dupatta-08.jpg";
+
+      const byCat = {
+        MENSWEAR: "/static/images/products/shirt-01.jpg",
+        WOMENSWEAR: "/static/images/products/kurti-04.jpg",
+        ETHNIC_WEAR: "/static/images/products/saree-05.jpg",
+        KIDSWEAR: "/static/images/products/kids-06.jpg",
+        WINTER_WEAR: "/static/images/products/jacket-07.jpg",
+        ACCESSORIES: "/static/images/products/dupatta-08.jpg",
+        FABRICS: "/static/images/products/saree-05.jpg",
+        OTHERS: "/static/images/products/shirt-01.jpg"
+      };
+      return byCat[p.category] || "/static/images/products/shirt-01.jpg";
+    }
+
+    function formatCategoryLabel(cat) {
+      return (cat || "OTHERS").replace(/_/g, " ");
+    }
+
+    window.scrollToSection = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.toggleCartDrawer = (open) => {
+      document.getElementById("cartBackdrop").classList.toggle("open", open);
+      document.getElementById("cartDrawer").classList.toggle("open", open);
+      document.getElementById("cartDrawer").setAttribute("aria-hidden", open ? "false" : "true");
+    };
+
+    async function initStores() {
+      const stores = await apiFetch("/stores");
+      if (!currentStoreId && stores.length) {
+        currentStoreId = String(stores[0].id);
+      }
+      if (currentStoreId) await loadStorefront();
+    }
+
+    async function loadStorefront() {
+      const storeId = currentStoreId;
+      const disabledEl = document.getElementById("disabledNotice");
+      const contentEl = document.getElementById("storefrontContent");
+      document.getElementById("previewBadge").style.display = isPreview ? "block" : "none";
+
+      try {
+        const data = await apiFetch(`/storefront/${storeId}?preview=${isPreview}`);
+        disabledEl.style.display = "none";
+        contentEl.style.display = "block";
+
+        const st = data.store;
+        document.getElementById("headerBrand").textContent = st.name || "VyaparTrack";
+        document.getElementById("storeTitle").textContent = `${st.name} — ${st.city}`;
+        document.getElementById("storeBannerText").textContent = st.ui_banner_text || "Shop curated apparel with live inventory and GST invoice";
+        document.getElementById("storeMeta").textContent = [st.address, st.phone ? `Support: ${st.phone}` : ""].filter(Boolean).join(" • ");
+
+        document.getElementById("bulkCard").style.display = st.ui_show_bulk_estimator ? "block" : "none";
+        document.getElementById("bulkNavBtn").style.display = st.ui_show_bulk_estimator ? "inline-flex" : "none";
+        document.getElementById("checkoutSection").style.display = st.ui_allow_online_delivery ? "block" : "none";
+        document.getElementById("deliveryDisabledMsg").style.display = st.ui_allow_online_delivery ? "none" : "block";
+        document.getElementById("deliveryTrustChip").textContent = st.ui_allow_online_delivery ? "Fast Online Delivery" : "In-Store Pickup & Inquiry";
+
+        catalogProducts = data.products || [];
+        currentLayout = st.ui_layout || "grid";
+
+        document.getElementById("bulkProduct").innerHTML = catalogProducts.length
+          ? catalogProducts.map(p => `<option value="${p.id}">${esc(p.name)} (${inr(p.selling_price)})</option>`).join("")
+          : `<option value="">No products available</option>`;
+        syncBulkSizes();
+
+        applyFilters();
+        renderCart();
+        loadMyOrders();
+      } catch (err) {
+        contentEl.style.display = "none";
+        disabledEl.style.display = "block";
+        showToast(err.message, true);
+      }
+    }
+
+    window.applyFilters = () => {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const inStockOnly = document.getElementById("inStockOnly").checked;
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let filtered = catalogProducts.filter(p => {
+        if (inStockOnly && !p.in_stock) return false;
+        if (q) {
+          const hay = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === "price_asc") filtered.sort((a, b) => a.selling_price - b.selling_price);
+      else if (sortBy === "price_desc") filtered.sort((a, b) => b.selling_price - a.selling_price);
+      else if (sortBy === "stock_desc") filtered.sort((a, b) => b.available_qty - a.available_qty);
+
+      renderCatalog(filtered);
+    };
+
+    window.syncBulkSizes = () => {
+      const pid = Number(document.getElementById("bulkProduct").value);
+      const prod = catalogProducts.find(p => p.id === pid);
+      const sizeSel = document.getElementById("bulkSize");
+      if (!sizeSel) return;
+      if (!prod) { sizeSel.innerHTML = `<option value="">N/A</option>`; return; }
+      const sizes = prod.available_sizes || [];
+      const sizeStock = prod.size_stock || {};
+      sizeSel.innerHTML = sizes.length
+        ? sizes.map(sz => `<option value="${esc(sz)}">${esc(sz)} (${sizeStock[sz] ?? prod.available_qty} in stock)</option>`).join("") +
+          `<option value="">All Sizes Combined (${prod.available_qty} in stock)</option>`
+        : `<option value="">All Sizes (${prod.available_qty} in stock)</option>`;
+    };
+
+    function getMaxForSelection(p, size) {
+      if (p.has_size_tracking && size && p.size_stock && p.size_stock[size] !== undefined) {
+        return Number(p.size_stock[size]);
+      }
+      return Number(p.available_qty || 0);
+    }
+
+    function formatStockLine(qty, sizeLabel) {
+      const suffix = sizeLabel ? ` in Size ${esc(sizeLabel)}` : "";
+      if (qty <= 0) return { cls: "stock-out", text: sizeLabel ? `Size ${esc(sizeLabel)}: Out of Stock` : "Currently Out of Stock" };
+      if (qty <= 5) return { cls: "stock-low", text: `Only ${qty} left${suffix} — order soon!` };
+      return { cls: "stock-ok", text: `In Stock (${qty} available${suffix})` };
+    }
+
+    function renderCatalog(items) {
+      const container = document.getElementById("productsContainer");
+      container.className = currentLayout === "list" ? "sf-list" : "sf-grid";
+      document.getElementById("resultsCounter").textContent = `Showing ${items.length} of ${catalogProducts.length} apparel item(s)`;
+
+      if (!items.length) {
+        container.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:36px;">
+          <h3>No matching clothing items found</h3>
+          <p class="muted">Try clearing your search or turning off "In Stock Only".</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(p => {
+        const imgSrc = productImageUrl(p);
+        const sizes = p.available_sizes || [];
+        const sizeStock = p.size_stock || {};
+        if (sizes.length && (!selectedSizeByProd[p.id] || !sizes.includes(selectedSizeByProd[p.id]))) {
+          const firstInStock = sizes.find(sz => getMaxForSelection(p, sz) > 0);
+          selectedSizeByProd[p.id] = firstInStock || sizes[0];
+        }
+        const activeSize = selectedSizeByProd[p.id] || "";
+        const activeQty = sizes.length ? getMaxForSelection(p, activeSize) : p.available_qty;
+        const sizeHtml = sizes.length
+          ? `<div class="size-row">
+               <span class="size-label">Size:</span>
+               ${sizes.map(sz => {
+                 const sq = getMaxForSelection(p, sz);
+                 const label = p.has_size_tracking ? `${esc(sz)} (${sq})` : esc(sz);
+                 const outStyle = (p.has_size_tracking && sq <= 0) ? "opacity:0.55; text-decoration:line-through;" : "";
+                 return `<button type="button" class="size-chip ${sz === activeSize ? "active" : ""}" style="${outStyle}" onclick="pickSize(${p.id}, '${esc(sz)}', this)">${label}</button>`;
+               }).join("")}
+             </div>`
+          : "";
+        const stInfo = formatStockLine(activeQty, sizes.length ? activeSize : "");
+        const stockText = `<span class="ecom-stock-line ${stInfo.cls}">${stInfo.text}</span>`;
+
+        return `
+          <article class="ecom-card">
+            <div class="ecom-thumb">
+              <span class="ecom-cat-tag">${esc(formatCategoryLabel(p.category))}</span>
+              <span class="ecom-sku-tag">${esc(p.sku)}</span>
+              <img class="ecom-img" src="${esc(imgSrc)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='/static/images/products/shirt-01.jpg';">
+            </div>
+            <div class="ecom-body">
+              <div class="ecom-title">${esc(p.name)}</div>
+              <div class="ecom-meta-row">
+                <span class="ecom-rating">4.6 ★</span>
+                <span>Verified Store Quality</span>
+              </div>
+              <div class="ecom-price-row">
+                <span class="ecom-price">${inr(p.selling_price)}</span>
+                <span class="ecom-gst">${p.gst_rate > 0 ? `Inclusive of ${p.gst_rate}% GST` : "Inclusive of all taxes"}</span>
+              </div>
+              ${stockText}
+              ${sizeHtml}
+            </div>
+            <div class="ecom-actions">
+              <div class="ecom-btn-row">
+                <button type="button" class="btn-amazon" ${activeQty > 0 ? "" : "disabled"} onclick="addToCart(${p.id}, false)">Add to Cart</button>
+                <button type="button" class="btn-flipkart" ${activeQty > 0 ? "" : "disabled"} onclick="addToCart(${p.id}, true)">Buy Now</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.pickSize = (prodId, sz, btn) => {
+      selectedSizeByProd[prodId] = sz;
+      const card = btn.closest(".ecom-card");
+      const row = btn.closest(".size-row");
+      if (row) {
+        row.querySelectorAll(".size-chip").forEach(b => b.classList.remove("active"));
+      }
+      btn.classList.add("active");
+      const prod = catalogProducts.find(p => p.id === prodId);
+      if (prod && card) {
+        const qty = getMaxForSelection(prod, sz);
+        const stInfo = formatStockLine(qty, sz);
+        const stockEl = card.querySelector(".ecom-stock-line");
+        if (stockEl) {
+          stockEl.className = `ecom-stock-line ${stInfo.cls}`;
+          stockEl.textContent = stInfo.text;
+        }
+        card.querySelectorAll(".btn-amazon, .btn-flipkart").forEach(b => { b.disabled = qty <= 0; });
+      }
+    };
+
+    window.addToCart = (prodId, openDrawer) => {
+      const prod = catalogProducts.find(p => p.id === prodId);
+      if (!prod) return;
+      const chosenSize = (prod.available_sizes && prod.available_sizes.length)
+        ? (selectedSizeByProd[prod.id] || prod.available_sizes[0])
+        : "";
+      const maxAvailable = getMaxForSelection(prod, chosenSize);
+      if (maxAvailable <= 0) {
+        showToast(`${prod.name}${chosenSize ? ` (Size ${chosenSize})` : ""} is out of stock`, true);
+        return;
+      }
+      const totalForKey = cart
+        .filter(c => c.product_id === prodId && (!prod.has_size_tracking || !chosenSize || c.selected_size === chosenSize))
+        .reduce((s, c) => s + c.qty, 0);
+      if (totalForKey >= maxAvailable) {
+        showToast(`Only ${maxAvailable} unit(s) available for ${prod.name}${chosenSize ? ` (Size ${chosenSize})` : ""}`, true);
+        return;
+      }
+      const existing = cart.find(c => c.product_id === prodId && c.selected_size === chosenSize);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          product_id: prod.id,
+          name: prod.name,
+          selected_size: chosenSize,
+          has_size_tracking: !!prod.has_size_tracking,
+          selling_price: prod.selling_price,
+          gst_rate: prod.gst_rate,
+          available_qty: maxAvailable,
+          qty: 1
+        });
+      }
+      renderCart();
+      showToast(`Added "${prod.name}"${chosenSize ? ` (Size ${chosenSize})` : ""} to cart`);
+      if (openDrawer) toggleCartDrawer(true);
+    };
+
+    window.updateCartQty = (idx, delta) => {
+      const item = cart[idx];
+      if (!item) return;
+      const next = item.qty + delta;
+      if (next <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        const otherQty = cart.reduce((s, c, i) => {
+          const sameBucket = i !== idx && c.product_id === item.product_id && (!item.has_size_tracking || !item.selected_size || c.selected_size === item.selected_size);
+          return sameBucket ? s + c.qty : s;
+        }, 0);
+        if (otherQty + next > item.available_qty) {
+          showToast(`Maximum stock (${item.available_qty}) reached for ${item.name}${item.selected_size ? ` (Size ${item.selected_size})` : ""}`, true);
+          return;
+        }
+        item.qty = next;
+      }
+      renderCart();
+    };
+
+    window.removeFromCart = (idx) => {
+      cart.splice(idx, 1);
+      renderCart();
+    };
+
+    function renderCart() {
+      const totalItems = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById("headerCartCount").textContent = totalItems;
+
+      const el = document.getElementById("cartItems");
+      if (!cart.length) {
+        el.innerHTML = `<p class="muted">Your shopping cart is empty. Add apparel items from the store catalog.</p>`;
+        return;
+      }
+
+      let grandTotal = 0;
+      let taxableTotal = 0;
+      let gstTotal = 0;
+      const rowsHtml = cart.map((c, idx) => {
+        const lineTotal = Math.round(c.selling_price * c.qty * 100) / 100;
+        const taxable = c.gst_rate > 0 ? Math.round((lineTotal / (1 + c.gst_rate / 100)) * 100) / 100 : lineTotal;
+        const gst = Math.round((lineTotal - taxable) * 100) / 100;
+        grandTotal += lineTotal;
+        taxableTotal += taxable;
+        gstTotal += gst;
+        return `
+          <div class="cart-row">
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">${esc(c.name)}${c.selected_size ? ` <span class="badge" style="background:#f3f4f6;color:#111827;border:1px solid #d1d5db;">Size: ${esc(c.selected_size)}</span>` : ""}</div>
+              <div class="muted">${inr(c.selling_price)} each (${c.gst_rate > 0 ? `Incl. ${c.gst_rate}% GST` : "Incl. taxes"})</div>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" onclick="updateCartQty(${idx}, -1)">-</button>
+              <span>${c.qty}</span>
+              <button type="button" onclick="updateCartQty(${idx}, 1)">+</button>
+            </div>
+            <div style="min-width:74px; text-align:right; font-weight:700;">${inr(lineTotal)}</div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeFromCart(${idx})">&times;</button>
+          </div>
+        `;
+      }).join("");
+
+      el.innerHTML = rowsHtml + `
+        <div class="price-box">
+          <div class="price-line"><span>Taxable Value (${totalItems} item${totalItems > 1 ? "s" : ""})</span><span>${inr(taxableTotal)}</span></div>
+          <div class="price-line"><span>Included GST (CGST + SGST)</span><span>${inr(gstTotal)}</span></div>
+          <div class="price-line"><span>Delivery Charges</span><span style="color:#059669; font-weight:700;">FREE</span></div>
+          <div class="price-total"><span>Total Payable (Incl. GST)</span><span>${inr(grandTotal)}</span></div>
+        </div>
+      `;
+    }
+
+    window.runBulkEstimate = async (isInquiry) => {
+      const storeId = currentStoreId;
+      const prodId = Number(document.getElementById("bulkProduct").value);
+      if (!prodId) { showToast("No product selected", true); return; }
+      const sizeVal = document.getElementById("bulkSize") ? document.getElementById("bulkSize").value : "";
+      const qty = Number(document.getElementById("bulkQty").value);
+      const contactInput = document.getElementById("bulkContact");
+      const contact = (contactInput.value || "").replace(/\D/g, "").slice(0, 10);
+      if (contactInput.value !== contact) contactInput.value = contact;
+      if (contact && contact.length !== 10) {
+        showToast("Enter a valid 10-digit WhatsApp number (or leave blank)", true);
+        contactInput.focus();
+        return;
+      }
+      try {
+        const res = await apiFetch(`/storefront/${storeId}/bulk-estimate`, {
+          method: "POST",
+          body: JSON.stringify({ product_id: prodId, requested_qty: qty, selected_size: sizeVal, customer_contact: contact, is_inquiry: isInquiry })
+        });
+        const sizeLabel = res.selected_size ? ` • Size: ${esc(res.selected_size)}` : "";
+        document.getElementById("bulkResult").innerHTML = `
+          <div class="price-box" style="margin:0;">
+            <b>${esc(res.product_name)}</b>${sizeLabel} (${res.requested_qty} units)<br>
+            Available Stock${res.selected_size ? ` (${esc(res.selected_size)})` : ""}: <b>${res.available_qty}</b> (${res.in_stock ? '<span class="badge badge-ok">Available</span>' : '<span class="badge badge-bad">Shortage</span>'})<br>
+            Taxable: ${inr(res.taxable_amount)} | Included GST (${res.gst_rate}%): ${inr(res.gst_amount)}<br>
+            <b>Estimated Total (Incl. GST): ${inr(res.estimated_total)}</b>
+            ${isInquiry ? '<br><span class="badge badge-info" style="margin-top:6px;">Bulk Inquiry Sent to Store Admin!</span>' : ''}
+          </div>`;
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    };
+
+    document.getElementById("onlineOrderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!getToken() || !getUser()) {
+        showToast("Please sign in to place your order", true);
+        openAuthModal("login");
+        return;
+      }
+      if (!cart.length) { showToast("Add at least one apparel item to cart", true); return; }
+      const phoneInput = document.getElementById("custPhone");
+      const digits = (phoneInput.value || "").replace(/\D/g, "").slice(0, 10);
+      if (phoneInput.value !== digits) phoneInput.value = digits;
+      if (digits.length !== 10) {
+        showToast("Customer phone number must be exactly 10 digits", true);
+        phoneInput.focus();
+        return;
+      }
+      const storeId = currentStoreId;
+      try {
+        const order = await apiFetch(`/storefront/${storeId}/orders`, {
+          method: "POST",
+          body: JSON.stringify({
+            items: cart.map(c => ({ product_id: c.product_id, qty: c.qty, discount_pct: 0, selected_size: c.selected_size || "" })),
+            customer_name: document.getElementById("custName").value,
+            customer_phone: digits,
+            delivery_address: document.getElementById("custAddress").value,
+            payment_method: document.getElementById("custPay").value
+          })
+        });
+        cart = [];
+        e.target.reset();
+        renderCart();
+        document.getElementById("orderResult").innerHTML = `
+          <div class="price-box" style="border-color:#059669; background:#ecfdf5;">
+            <span class="badge badge-ok">Order #${order.id} Confirmed (${order.status})</span><br>
+            Total Paid / Payable: <b>${inr(order.total_amount)}</b><br>
+            <span class="muted">Save Order ID <b>#${order.id}</b> to track delivery status below.</span>
+          </div>`;
+        showToast(`Order #${order.id} placed for delivery!`);
+        await loadStorefront();
+      } catch (err) {
+        if (/authentication required|invalid or expired/i.test(err.message)) {
+          openAuthModal("login");
+        }
+        showToast(err.message, true);
+      }
+    });
+
+    function syncAuthUI() {
+      const token = getToken();
+      const user = getUser();
+      const expired = typeof isTokenExpired === "function" ? isTokenExpired(token) : false;
+      if (token && expired) {
+        localStorage.removeItem("vt_token");
+        localStorage.removeItem("vt_user");
+      }
+      const signedIn = Boolean(user && token && !expired);
+      document.getElementById("sfAuthBtn").style.display = signedIn ? "none" : "inline-flex";
+      document.getElementById("sfLogoutBtn").style.display = signedIn ? "inline-flex" : "none";
+      const badge = document.getElementById("sfUserBadge");
+      badge.style.display = signedIn ? "inline" : "none";
+      badge.textContent = signedIn ? `Hi, ${user.name}` : "";
+
+      document.getElementById("loginRequiredGate").style.display = signedIn ? "none" : "block";
+      document.getElementById("onlineOrderForm").style.display = signedIn ? "block" : "none";
+      if (signedIn && !document.getElementById("custName").value) {
+        document.getElementById("custName").value = user.name || "";
+      }
+      if (signedIn && user.phone && !document.getElementById("custPhone").value) {
+        document.getElementById("custPhone").value = String(user.phone).replace(/\D/g, "").slice(-10);
+      }
+      loadMyOrders();
+    }
+
+    function orderStatusBadgeClass(status) {
+      if (status === "DELIVERED") return "badge-ok";
+      if (status === "CANCELLED" || status === "RETURNED") return "badge-bad";
+      return "badge-info";
+    }
+
+    window.openOrdersModal = (focusMode = "orders") => {
+      document.getElementById("sfOrdersModal").classList.add("open");
+      loadMyOrders();
+      if (focusMode === "track") {
+        setTimeout(() => document.getElementById("trackId")?.focus(), 60);
+      }
+    };
+    window.closeOrdersModal = () => {
+      document.getElementById("sfOrdersModal").classList.remove("open");
+    };
+
+    window.quickTrackOrder = (orderId) => {
+      document.getElementById("trackId").value = String(orderId);
+      trackOrder();
+    };
+
+    async function loadMyOrders() {
+      const box = document.getElementById("myOrdersBox");
+      const countBadge = document.getElementById("myOrdersNavCount");
+      const storeId = currentStoreId;
+      const token = getToken();
+      const user = getUser();
+      const expired = typeof isTokenExpired === "function" ? isTokenExpired(token) : false;
+
+      if (!storeId || !token || expired || !user) {
+        if (countBadge) countBadge.style.display = "none";
+        box.innerHTML = `
+          <div class="price-box" style="margin:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <span class="muted">Sign in with your customer account to view your previous orders and delivery history.</span>
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('login')">Sign In to View Orders</button>
+          </div>`;
+        return;
+      }
+
+      try {
+        const orders = await apiFetch(`/storefront/${storeId}/my-orders`);
+        if (countBadge) {
+          countBadge.textContent = String(orders.length);
+          countBadge.style.display = orders.length ? "inline-block" : "none";
+        }
+        if (!orders.length) {
+          box.innerHTML = `<p class="muted" style="font-size:13px; margin:0;">No previous online orders placed with <b>${esc(user.email || user.name)}</b> at this store yet.</p>`;
+          return;
+        }
+        box.innerHTML = orders.map(o => {
+          const placedAt = o.created_at ? new Date(o.created_at).toLocaleString() : "";
+          const itemsSummary = (o.items || []).map(it => {
+            const sizeTxt = it.selected_size ? ` (${esc(it.selected_size)})` : "";
+            const retTxt = it.returned_qty > 0 ? ` <span class="badge badge-warn">Returned: ${it.returned_qty}</span>` : "";
+            return `<div>• ${esc(it.product_name)}${sizeTxt} &times; ${it.qty} — <b>${inr(it.line_total)}</b>${retTxt}</div>`;
+          }).join("");
+          return `
+            <div class="price-box" style="margin:10px 0 0; padding:12px 14px;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <div>
+                  <b>Order #${o.id}</b>
+                  <span class="badge ${orderStatusBadgeClass(o.status)}" style="margin-left:6px;">${esc(o.status)}</span>
+                  <span class="muted" style="font-size:12px; margin-left:8px;">${esc(placedAt)} • ${esc(o.payment_method)}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <b style="font-size:15px;">${inr(o.total_amount)}</b>
+                  <button type="button" class="btn btn-sm btn-outline" onclick="quickTrackOrder(${o.id})">Track</button>
+                </div>
+              </div>
+              <div style="font-size:13px; margin-bottom:4px;">${itemsSummary}</div>
+              <div class="muted" style="font-size:12px;">Delivery Address: ${esc(o.delivery_address || "-")}</div>
+            </div>`;
+        }).join("");
+      } catch (err) {
+        if (err && err.status === 401) {
+          localStorage.removeItem("vt_token");
+          localStorage.removeItem("vt_user");
+          syncAuthUI();
+          return;
+        }
+        console.warn("Unable to load storefront order history:", err);
+        box.innerHTML = `<p class="muted" style="font-size:12px;">Unable to load order history right now.</p>`;
+      }
+    }
+
+    window.openAuthModal = (tab = "login") => {
+      switchAuthTab(tab);
+      document.getElementById("sfAuthModal").classList.add("open");
+    };
+    window.closeAuthModal = () => {
+      document.getElementById("sfAuthModal").classList.remove("open");
+    };
+    window.switchAuthTab = (tab) => {
+      const isLogin = tab === "login";
+      document.getElementById("sfLoginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("sfRegForm").style.display = isLogin ? "none" : "block";
+      document.getElementById("sfTabLogin").classList.toggle("active", isLogin);
+      document.getElementById("sfTabReg").classList.toggle("active", !isLogin);
+    };
+    window.storefrontLogout = () => {
+      localStorage.removeItem("vt_token");
+      localStorage.removeItem("vt_user");
+      syncAuthUI();
+      showToast("Signed out");
+    };
+
+    document.getElementById("sfLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("sfLoginEmail").value,
+            password: document.getElementById("sfLoginPass").value
+          })
+        });
+        saveAuth(data);
+        closeAuthModal();
+        syncAuthUI();
+        showToast(`Signed in as ${data.user.name}!`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    document.getElementById("sfRegForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("sfRegEmail").value;
+      const password = document.getElementById("sfRegPass").value;
+      try {
+        await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("sfRegName").value,
+            email,
+            password,
+            role: "CUSTOMER"
+          })
+        });
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password })
+        });
+        saveAuth(data);
+        closeAuthModal();
+        syncAuthUI();
+        showToast(`Account created & signed in as ${data.user.name}!`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    window.trackOrder = async () => {
+      if (!getToken() || !getUser()) {
+        showToast("Please sign in to track your order", true);
+        openAuthModal("login");
+        return;
+      }
+      const storeId = currentStoreId;
+      const oid = document.getElementById("trackId").value;
+      if (!oid) return;
+      try {
+        const o = await apiFetch(`/storefront/${storeId}/orders/${oid}`);
+        document.getElementById("trackResult").innerHTML = `
+          <div class="price-box" style="margin:0;">
+            Order <b>#${o.id}</b> — Status: <span class="badge badge-info">${esc(o.status)}</span><br>
+            Total: <b>${inr(o.total_amount)}</b> | Address: ${esc(o.delivery_address)}
+          </div>`;
+      } catch (err) {
+        document.getElementById("trackResult").innerHTML = `<span class="badge badge-bad">${esc(err.message)}</span>`;
+      }
+    };
+
+    syncAuthUI();
+    initStores();
+  </script>
+</body>
+</html>
